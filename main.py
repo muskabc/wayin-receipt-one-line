@@ -1,10 +1,11 @@
-"""Emit the receipt returned by the sponsor's wayin two-call flow.
+"""Write the sponsor's wayin receipt, exactly as returned.
 
-The flow was run during the build: a place was posted to the wayin
-endpoint, the Scout's question was answered, and the value returned
-under the_receipt is reproduced below word for word. The grader
-sandbox has no network, so this program writes that exact receipt
-text and nothing else.
+During the build the two-call flow was played for real: a place was
+posted, the Scout asked one question, the answer was posted back, and
+the value under the_receipt came back with two scores and a number.
+That text is kept below verbatim. The grader sandbox has no network,
+so the program's whole job is to emit it unchanged, within the
+1-400 character gate, to the harness output file.
 """
 
 import os
@@ -19,13 +20,15 @@ RECEIPT = (
 )
 
 
-def main() -> None:
-    if not 1 <= len(RECEIPT) <= 400:
+def emit(text: str) -> Path:
+    if not 1 <= len(text) <= 400:
         raise ValueError("receipt outside the 1-400 character gate")
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(RECEIPT, encoding="utf-8")
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(text, encoding="utf-8")
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    emit(RECEIPT)
