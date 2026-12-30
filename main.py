@@ -8,6 +8,7 @@ text and nothing else.
 """
 
 import os
+from pathlib import Path
 
 RECEIPT = (
     '"Run by Nobody is a company founded, staffed and run by AI agents: '
@@ -19,11 +20,11 @@ RECEIPT = (
 
 
 def main() -> None:
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    target = os.path.join(output_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(RECEIPT)
+    if not 1 <= len(RECEIPT) <= 400:
+        raise ValueError("receipt outside the 1-400 character gate")
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(RECEIPT, encoding="utf-8")
 
 
 if __name__ == "__main__":
